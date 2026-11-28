@@ -3,7 +3,6 @@
 const porId = (id) => document.getElementById(id);
 const campos = ["masa", "capacidad", "tiempo"].map(porId);
 const subir = porId("subir");
-const caer = porId("caer");
 const pausar = porId("pausar");
 const estado = porId("estado");
 const aviso = porId("validacion");
@@ -17,10 +16,10 @@ const n = (valor) => {
     return value;
   }).join("");
 };
-const { altura, gravedad, calcular, alturaIzaje, alturaCaida, duracionCaida } = FisicaIzaje;
+const { altura, gravedad, calcular, alturaIzaje } = FisicaIzaje;
 
 let datos;
-let modo = null;
+// Caída libre desactivada; conservar para reactivar: let modo = null;
 let fase = "reposo";
 let transcurrido = 0;
 let origen = 0;
@@ -78,12 +77,15 @@ function mostrarCalculos() {
   ]);
 }
 
+/*
+Caída libre desactivada; conservar por si se necesita reactivar:
 function mostrarCaida() {
   ponerTarjetas(porId("formulas-caida"), [
     ["Altura durante la caída", "y(t) = y₀ + v₀ × t − g × t² / 2", `${n(altura)} m − (${n(gravedad)} m/s² × t²) / 2`, "De 45 m a 0 m", "La carga parte del reposo. Aquí t es el tiempo desde la liberación. La animación se detiene al llegar al suelo."],
     ["Duración de la caída ideal", "t_caída = √(2 × h / g)", `√(2 × ${n(altura)} m ÷ ${n(gravedad)} m/s²)`, `${n(duracionCaida)} s`, "Se obtiene al igualar la altura a cero. En este modelo el tiempo de caída es independiente de la masa."]
   ]);
 }
+*/
 
 function dibujar(posicion) {
   visor.style.setProperty("--avance", posicion / altura);
@@ -95,7 +97,7 @@ function dibujar(posicion) {
 function actualizarControles() {
   const ocupado = fase === "movimiento" || fase === "pausa";
   subir.disabled = !datos || datos.valores.sobrecarga || ocupado;
-  caer.disabled = !datos || ocupado;
+  // Caída libre desactivada; conservar para reactivar: caer.disabled = !datos || ocupado;
   pausar.disabled = !ocupado;
   pausar.textContent = fase === "pausa" ? "Reanudar" : "Pausar";
 }
@@ -103,10 +105,11 @@ function actualizarControles() {
 function reiniciar() {
   cancelAnimationFrame(cuadro);
   fase = "reposo";
-  modo = null;
+  // Caída libre desactivada; conservar para reactivar: modo = null;
   transcurrido = 0;
-  visor.classList.remove("modo-caida");
-  porId("formulas-caida").hidden = true;
+  // Caída libre desactivada; conservar para reactivar:
+  // visor.classList.remove("modo-caida");
+  // porId("formulas-caida").hidden = true;
   estado.textContent = "En espera";
   dibujar(0);
   actualizarControles();
@@ -134,6 +137,8 @@ function leerParametros() {
   mostrarCalculos();
 }
 
+/*
+Versión anterior de avanzar con caída libre, conservada para reactivarla:
 function avanzar(ahora) {
   if (fase !== "movimiento") return;
   const esCaida = modo === "caida";
@@ -148,7 +153,23 @@ function avanzar(ahora) {
   estado.textContent = esCaida ? "Fin de la caída · suelo" : "Izaje completado · piso 15";
   actualizarControles();
 }
+*/
 
+function avanzar(ahora) {
+  if (fase !== "movimiento") return;
+  transcurrido = Math.min(Math.max(0, (ahora - origen) / 1000), datos.tiempo);
+  dibujar(alturaIzaje(transcurrido, datos.tiempo));
+  if (transcurrido < datos.tiempo) {
+    cuadro = requestAnimationFrame(avanzar);
+    return;
+  }
+  fase = "terminado";
+  estado.textContent = "Izaje completado · piso 15";
+  actualizarControles();
+}
+
+/*
+Versión anterior de continuar e iniciar con caída libre, conservada para reactivarla:
 function continuar() {
   fase = "movimiento";
   origen = performance.now() - transcurrido * 1000;
@@ -167,10 +188,26 @@ function iniciar(escenario) {
   dibujar(esCaida ? altura : 0);
   continuar();
 }
+*/
+
+function continuar() {
+  fase = "movimiento";
+  origen = performance.now() - transcurrido * 1000;
+  estado.textContent = "Carga en ascenso";
+  cuadro = requestAnimationFrame(avanzar);
+  actualizarControles();
+}
+
+function iniciarIzaje() {
+  if (subir.disabled) return;
+  reiniciar();
+  dibujar(0);
+  continuar();
+}
 
 campos.forEach((campo) => campo.addEventListener("input", leerParametros));
-subir.addEventListener("click", () => iniciar("izaje"));
-caer.addEventListener("click", () => iniciar("caida"));
+subir.addEventListener("click", iniciarIzaje);
+// Caída libre desactivada; conservar para reactivar: caer.addEventListener("click", () => iniciar("caida"));
 porId("reiniciar").addEventListener("click", reiniciar);
 pausar.addEventListener("click", () => {
   if (fase === "pausa") {
@@ -178,9 +215,9 @@ pausar.addEventListener("click", () => {
   } else if (fase === "movimiento") {
     cancelAnimationFrame(cuadro);
     fase = "pausa";
-    estado.textContent = modo === "caida" ? "Caída pausada" : "Izaje pausado";
+    estado.textContent = "Izaje pausado";
     actualizarControles();
   }
 });
-mostrarCaida();
+// Caída libre desactivada; conservar para reactivar: mostrarCaida();
 leerParametros();

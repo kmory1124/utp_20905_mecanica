@@ -26,7 +26,9 @@
       <div class="constantes"><span>Altura <strong>45 m</strong></span><span>Gravedad <strong>9,81 m/s²</strong></span></div>
       <p class="aviso" id="validacion" role="status"></p>
       <div class="botones"><button id="subir" type="button" disabled>Iniciar izaje</button><button id="pausar" type="button" disabled>Pausar</button><button id="reiniciar" type="button">Reiniciar</button></div>
+      <!-- Caída libre desactivada; conservar por si se necesita reactivar.
       <div class="falla"><h3>Caída libre hipotética</h3><p>Demostración independiente desde 45 m, partiendo del reposo y sin resistencia del aire. Se activa por separado con cualquier carga válida.</p><button id="caer" type="button" disabled>Simular caída</button></div>
+      -->
     </div>
     <div class="visor">
       <div class="visor-titulo"><h2>Recorrido de la carga</h2><p id="estado" role="status">En espera</p></div>
@@ -41,7 +43,9 @@
   <section class="calculos" aria-labelledby="titulo-calculos"><h2 id="titulo-calculos">Fórmulas y resultados</h2>
     <p>Los cálculos de izaje representan el recorrido completo de 45 m bajo un modelo ideal. En sobrecarga se muestran como referencia teórica y el ascenso se bloquea.</p>
     <div id="formulas" class="rejilla-formulas"></div>
+    <!-- Cálculos de caída libre desactivados; conservar por si se necesita reactivar.
     <div id="formulas-caida" class="rejilla-formulas" hidden></div>
+    -->
   </section>
   <aside class="aviso seguridad"><strong>Alcance del modelo educativo.</strong> La comparación con la capacidad configurada es un criterio de la simulación. Por sí sola, carece de valor como certificación de seguridad. El modelo omite la resistencia real del cable y de la estructura, así como la comprobación de frenos, anclajes, conexiones y efectos dinámicos de arranque y frenado.</aside>
 </main>

@@ -93,9 +93,11 @@ button:disabled { opacity: .55; cursor: default; }
 .trayecto { position: absolute; top: 16px; bottom: 18px; left: 9%; width: 47%; --posicion: calc(100% - 33px - (100% - 75px) * var(--avance)); }
 .cable { position: absolute; left: calc(50% - 1px); top: 7px; height: calc(var(--posicion) - 7px); width: 2px; background: #e0d6ec; }
 .carga { position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: 100%; padding: 0 8px; top: var(--posicion); height: 29px; font-size: .8rem; }
+/* Estilos de caída libre desactivados; conservar por si se necesita reactivar.
 .modo-caida .cable { visibility: hidden; }
 .modo-caida .carga { background: #ffc08a; box-shadow: 0 4px 0 #c37c46; }
 .modo-caida #estado { color: #2d1708; background: #ffc08a; }
+*/
 .marca-piso { position: absolute; right: 6%; font-size: .7rem; color: #e1d6f0; background: #33264a; padding: 3px 5px; white-space: nowrap; }
 .marca-piso b { color: white; padding-left: 3px; }
 .superior { top: 42px; }
@@ -107,8 +109,8 @@ button:disabled { opacity: .55; cursor: default; }
 .calculos { margin-top: 26px; }
 .calculos > p { color: var(--muted); margin: 6px 0 14px; }
 .rejilla-formulas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 10px; }
-#formulas-caida { margin-top: 10px; }
-#formulas-caida .tarjeta { border-color: #edc7a7; background: #fffaf5; }
+/* #formulas-caida { margin-top: 10px; }
+#formulas-caida .tarjeta { border-color: #edc7a7; background: #fffaf5; } */
 .tarjeta { padding: 16px; overflow-wrap: anywhere; }
 .ecuacion { color: var(--acento); font-weight: 750; margin-top: 5px; }
 .sustitucion, .explicacion { color: var(--muted); font-size: .85rem; }

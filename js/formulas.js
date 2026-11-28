@@ -24,11 +24,14 @@ const FisicaIzaje = (() => {
     return altura * Math.min(tiempo / duracion, 1);
   }
 
+  /*
+  Caída libre desactivada; conservar por si se necesita reactivar:
   const duracionCaida = Math.sqrt(2 * altura / gravedad);
 
   function alturaCaida(tiempo) {
     return Math.max(0, altura - gravedad * tiempo ** 2 / 2);
   }
+  */
 
-  return { altura, gravedad, calcular, alturaIzaje, duracionCaida, alturaCaida };
+  return { altura, gravedad, calcular, alturaIzaje };
 })();

@@ -23,7 +23,9 @@ Descomprime el ZIP y abre `index.html` en el navegador. Selecciona **Simulador**
 - Con 200 kg de carga, 200 kg de capacidad hipotética y 15 s de ascenso, espera 1 962 N de tensión, 88 290 J de trabajo ideal, 5 886 W de potencia ideal media (cálculo complementario) y 3 m/s de velocidad media.
 - Con 201 kg de carga y 200 kg de capacidad, espera una alerta de 1 kg de exceso y el botón de izaje deshabilitado.
 - Pausa, reanuda o reinicia con los botones correspondientes. Si editas un parámetro, el visor vuelve al suelo.
+<!-- Caída libre desactivada para la presentación; conservar esta referencia por si se necesita reactivar.
 - La caída libre parte de 45 m en un escenario independiente y dura unos 3,03 s en el modelo.
+-->
 - El tiempo inicial de 15 s es un valor de demostración editable. La capacidad configurada es hipotética y el resultado carece de valor como certificación de seguridad.
 
 ## Publicar en Azure Static Web Apps
