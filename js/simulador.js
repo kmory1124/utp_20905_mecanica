@@ -16,7 +16,7 @@ const n = (valor) => {
     return value;
   }).join("");
 };
-const { altura, gravedad, calcular, alturaIzaje } = FisicaIzaje;
+const { altura, gravedad, calcular, recorridoIzaje } = FisicaIzaje;
 
 let datos;
 // Caída libre desactivada; conservar para reactivar: let modo = null;
@@ -24,6 +24,7 @@ let fase = "reposo";
 let transcurrido = 0;
 let origen = 0;
 let cuadro = 0;
+let ritmo = 1;
 
 function ponerTarjetas(panel, filas) {
   panel.replaceChildren(...filas.map(([nombre, formula, sustitucion, resultado, explicacion]) => {
@@ -55,26 +56,42 @@ function ponerTarjetas(panel, filas) {
 }
 
 function mostrarCalculos() {
-  const { masa, capacidad, tiempo, valores } = datos;
+  const { masa, tiempo, valores } = datos;
   const m = n(masa);
-  const c = n(capacidad);
   const t = n(tiempo);
   const g = n(gravedad);
   const h = n(altura);
-  const tension = n(valores.tension);
   const trabajo = n(valores.trabajo);
-  const mgh = `${m} kg × ${g} m/s² × ${h} m`;
+  const faseA = valores.fases[0];
+  const faseC = valores.fases[1];
+  const faseD = valores.fases[2];
+  const descomposicion = valores.fases.map(({ tension, distancia }) =>
+    `(${n(tension)} N × ${n(distancia)} m)`).join(" + ");
   ponerTarjetas(porId("formulas"), [
-    ["Peso", "w = m × g", `${m} kg × ${g} m/s²`, `${n(valores.peso)} N`, "Fuerza gravitatoria sobre la carga, dirigida hacia abajo."],
-    ["Tensión del cable", "T = m × g", `${m} kg × ${g} m/s²`, `${n(valores.tension)} N`, "Con un solo cable vertical y velocidad constante, la aceleración es cero y la tensión equilibra el peso."],
-    ["Energía potencial ganada", "ΔUₚ = m × g × h", mgh, `${n(valores.energia)} J`, "Aumento de energía potencial gravitatoria respecto al suelo."],
-    ["Trabajo del cable", "W_cable = T × h", `${tension} N × ${h} m`, `${trabajo} J`, "Trabajo positivo del cable durante el ascenso ideal, sin pérdidas."],
-    ["Potencia mecánica ideal media", "P = W_cable / t", `${trabajo} J ÷ ${t} s`, `${n(valores.potencia)} W`, "Cálculo complementario. Representa el trabajo ideal por unidad de tiempo."],
-    ["Velocidad media de ascenso", "vₘ = h / t", `${h} m ÷ ${t} s`, `${n(valores.velocidad)} m/s`, "Altura recorrida dividida por el tiempo. En el modelo de ascenso es constante."],
-    ["Altura durante el izaje", "y(t) = y₀ + v × t", `0 m + (${n(valores.velocidad)} m/s × t)`, "De 0 m a 45 m", "En esta ecuación, t es el tiempo transcurrido desde el inicio. La altura aumenta linealmente hasta el piso 15."],
-    ["Uso de capacidad", "Uso = (m / C) × 100 %", `(${m} kg ÷ ${c} kg) × 100 %`, `${n(valores.porcentaje)} %`, "Porcentaje de la capacidad nominal hipotética que representa la masa ingresada."],
-    ["Margen de capacidad", "Margen = C − m", `${c} kg − ${m} kg`, `${n(valores.margen)} kg`, "Diferencia entre capacidad y carga. Un margen negativo indica sobrecarga y cero indica el límite configurado."]
+    ["Peso", "W = m × g", `${m} kg × ${g} m/s²`, `${n(valores.peso)} N`, "Fuerza gravitatoria sobre la carga, dirigida hacia abajo."],
+    ["Tiempo total", "t = t_a + t_c + t_d", `${n(faseA.duracion)} s + ${n(faseC.duracion)} s + ${n(faseD.duracion)} s`, `${t} s`, "Suma de los tiempos de aceleración, velocidad constante y desaceleración."],
+    ["Energía potencial ganada", "ΔEₚ = m × g × h", `${m} kg × ${g} m/s² × ${h} m`, `${n(valores.energia)} J`, "Aumento de energía potencial gravitatoria respecto al suelo."],
+    ["Trabajo sobre la carga", "W_m = Σ (T_i × d_i)", descomposicion, `${trabajo} J`, "Suma del trabajo del cable sobre la carga en las tres fases. El peso propio del cable se excluye de este cálculo."],
+    ["Potencia mecánica media", "P_media = W_m / t", `${trabajo} J ÷ ${t} s`, `${n(Math.round(valores.potencia * 10) / 10)} W`, "Potencia mecánica media sobre la carga en el recorrido completo."]
   ]);
+
+  const cuerpo = porId("filas-fases");
+  cuerpo.replaceChildren(...valores.fases.map((tramo) => {
+    const fila = document.createElement("tr");
+    const operacion = tramo.aceleracion === 0 ? "" :
+      ` ${tramo.aceleracion < 0 ? "−" : "+"} ${n(Math.abs(tramo.aceleracion))}`;
+    [
+      tramo.nombre, `${n(tramo.duracion)} s`, `${n(tramo.distancia)} m`,
+      `${m} × (${g}${operacion}) = ${n(tramo.tension)} N`
+    ].forEach((contenido, indice) => {
+      const celda = document.createElement(indice === 0 ? "th" : "td");
+      if (indice === 0) celda.scope = "row";
+      celda.textContent = contenido;
+      fila.append(celda);
+    });
+    return fila;
+  }));
+  porId("velocidad-crucero").textContent = `${n(valores.velocidad)} m/s`;
 }
 
 /*
@@ -97,6 +114,7 @@ function dibujar(posicion) {
 function actualizarControles() {
   const ocupado = fase === "movimiento" || fase === "pausa";
   subir.disabled = !datos || datos.valores.sobrecarga || ocupado;
+  porId("ritmo").disabled = ocupado;
   // Caída libre desactivada; conservar para reactivar: caer.disabled = !datos || ocupado;
   pausar.disabled = !ocupado;
   pausar.textContent = fase === "pausa" ? "Reanudar" : "Pausar";
@@ -107,6 +125,7 @@ function reiniciar() {
   fase = "reposo";
   // Caída libre desactivada; conservar para reactivar: modo = null;
   transcurrido = 0;
+  porId("fase-actual").textContent = "—";
   // Caída libre desactivada; conservar para reactivar:
   // visor.classList.remove("modo-caida");
   // porId("formulas-caida").hidden = true;
@@ -123,17 +142,18 @@ function leerParametros() {
   reiniciar();
   aviso.classList.toggle("peligro", !datos || datos.valores.sobrecarga);
   if (!datos) {
-    aviso.textContent = "Ingresa masas entre 0,01 y 1 000 000 kg y un tiempo entre 0,1 y 3600 s.";
-    porId("formulas").replaceChildren();
+    aviso.textContent = "Ingresa masas entre 0,01 y 1 000 000 kg y un tiempo entre 6 y 3600 s.";
+    for (const id of ["formulas", "filas-fases"]) porId(id).replaceChildren();
+    porId("velocidad-crucero").textContent = "—";
+    porId("resultado-fases").hidden = true;
     return;
   }
   if (datos.valores.sobrecarga) {
-    aviso.textContent = `Sobrecarga de ${n(-datos.valores.margen)} kg. Ascenso bloqueado.`;
-  } else if (datos.valores.margen === 0) {
-    aviso.textContent = "Carga igual a la capacidad nominal hipotética. Ascenso habilitado en el modelo.";
+    aviso.textContent = "La carga supera la capacidad hipotética. Ascenso bloqueado.";
   } else {
-    aviso.textContent = `Margen nominal de ${n(datos.valores.margen)} kg. Ascenso habilitado en el modelo.`;
+    aviso.textContent = "Ascenso habilitado según la capacidad hipotética configurada.";
   }
+  porId("resultado-fases").hidden = false;
   mostrarCalculos();
 }
 
@@ -157,9 +177,12 @@ function avanzar(ahora) {
 
 function avanzar(ahora) {
   if (fase !== "movimiento") return;
-  transcurrido = Math.min(Math.max(0, (ahora - origen) / 1000), datos.tiempo);
-  dibujar(alturaIzaje(transcurrido, datos.tiempo));
-  if (transcurrido < datos.tiempo) {
+  const duracion = datos.tiempo;
+  transcurrido = Math.min(Math.max(0, (ahora - origen) * ritmo / 1000), duracion);
+  const { posicion, tramo } = recorridoIzaje(transcurrido, duracion, datos.valores);
+  dibujar(posicion);
+  porId("fase-actual").textContent = transcurrido === duracion ? "Finalizado" : tramo.nombre;
+  if (transcurrido < duracion) {
     cuadro = requestAnimationFrame(avanzar);
     return;
   }
@@ -172,7 +195,7 @@ function avanzar(ahora) {
 Versión anterior de continuar e iniciar con caída libre, conservada para reactivarla:
 function continuar() {
   fase = "movimiento";
-  origen = performance.now() - transcurrido * 1000;
+  origen = performance.now() - transcurrido * 1000 / ritmo;
   estado.textContent = modo === "caida" ? "Caída hipotética" : "Carga en ascenso";
   cuadro = requestAnimationFrame(avanzar);
   actualizarControles();
@@ -192,21 +215,22 @@ function iniciar(escenario) {
 
 function continuar() {
   fase = "movimiento";
-  origen = performance.now() - transcurrido * 1000;
+  origen = performance.now() - transcurrido * 1000 / ritmo;
   estado.textContent = "Carga en ascenso";
   cuadro = requestAnimationFrame(avanzar);
   actualizarControles();
 }
 
-function iniciarIzaje() {
+function iniciar() {
   if (subir.disabled) return;
   reiniciar();
-  dibujar(0);
+  ritmo = Number(porId("ritmo").value);
+  porId("fase-actual").textContent = "Aceleración";
   continuar();
 }
 
 campos.forEach((campo) => campo.addEventListener("input", leerParametros));
-subir.addEventListener("click", iniciarIzaje);
+subir.addEventListener("click", iniciar);
 // Caída libre desactivada; conservar para reactivar: caer.addEventListener("click", () => iniciar("caida"));
 porId("reiniciar").addEventListener("click", reiniciar);
 pausar.addEventListener("click", () => {

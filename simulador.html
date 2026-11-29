@@ -22,7 +22,9 @@
       <h2>Parámetros</h2>
       <label for="masa">Masa de la carga</label><div class="campo"><input id="masa" type="number" value="200" min="0.01" max="1000000" step="any" required><span>kg</span></div>
       <label for="capacidad">Capacidad nominal hipotética</label><div class="campo"><input id="capacidad" type="number" value="200" min="0.01" max="1000000" step="any" required><span>kg</span></div>
-      <label for="tiempo">Tiempo de ascenso</label><div class="campo"><input id="tiempo" type="number" value="15" min="0.1" max="3600" step="any" required><span>s</span></div>
+      <label for="tiempo">Duración del ascenso</label><div class="campo"><input id="tiempo" type="number" value="301" min="6" max="3600" step="any" required><span>s</span></div>
+      <label for="ritmo">Velocidad de reproducción</label>
+      <div class="campo"><select id="ritmo"><option value="1">Tiempo real (1×)</option><option value="10" selected>Demostración (10×)</option></select></div>
       <div class="constantes"><span>Altura <strong>45 m</strong></span><span>Gravedad <strong>9,81 m/s²</strong></span></div>
       <p class="aviso" id="validacion" role="status"></p>
       <div class="botones"><button id="subir" type="button" disabled>Iniciar izaje</button><button id="pausar" type="button" disabled>Pausar</button><button id="reiniciar" type="button">Reiniciar</button></div>
@@ -37,17 +39,24 @@
         <div class="trayecto"><div class="viga"></div><div id="cable" class="cable"></div><div id="carga" class="carga">200 kg</div></div>
         <span class="marca-piso superior">PISO 15 <b>45 m</b></span><span class="marca-piso inferior">SUELO <b>0 m</b></span>
       </div>
-      <div class="lecturas"><div><span>Altura actual</span><strong id="altura-actual">0 m</strong></div><div><span>Tiempo transcurrido</span><strong id="tiempo-actual">0 s</strong></div></div>
+      <div class="lecturas"><div><span>Altura actual</span><strong id="altura-actual">0 m</strong></div><div><span>Tiempo del modelo</span><strong id="tiempo-actual">0 s</strong></div><div><span>Fase actual</span><strong id="fase-actual">—</strong></div></div>
     </div>
   </section>
   <section class="calculos" aria-labelledby="titulo-calculos"><h2 id="titulo-calculos">Fórmulas y resultados</h2>
-    <p>Los cálculos de izaje representan el recorrido completo de 45 m bajo un modelo ideal. En sobrecarga se muestran como referencia teórica y el ascenso se bloquea.</p>
+    <p>Caso de referencia del informe del Grupo 2. Con 200 kg y 301 s se reproducen los resultados sobre la carga. Si cambias la duración, se mantienen rampas de 1 s y se recalcula la velocidad del tramo central.</p>
     <div id="formulas" class="rejilla-formulas"></div>
+    <div id="resultado-fases" class="panel tabla-fases" hidden>
+      <h3>Cinemática y tensión en el gancho por fase</h3>
+      <p>Velocidad del tramo uniforme: <strong id="velocidad-crucero">—</strong>. La tensión se calcula con <strong>T = m(g + a)</strong>; la aceleración es negativa al frenar.</p>
+      <div class="tabla-desplazable" tabindex="0" role="region" aria-label="Resultados por fase">
+        <table><thead><tr><th scope="col">Fase</th><th scope="col">Duración</th><th scope="col">Distancia</th><th scope="col">Tensión</th></tr></thead><tbody id="filas-fases"></tbody></table>
+      </div>
+    </div>
     <!-- Cálculos de caída libre desactivados; conservar por si se necesita reactivar.
     <div id="formulas-caida" class="rejilla-formulas" hidden></div>
     -->
   </section>
-  <aside class="aviso seguridad"><strong>Alcance del modelo educativo.</strong> La comparación con la capacidad configurada es un criterio de la simulación. Por sí sola, carece de valor como certificación de seguridad. El modelo omite la resistencia real del cable y de la estructura, así como la comprobación de frenos, anclajes, conexiones y efectos dinámicos de arranque y frenado.</aside>
+  <aside class="aviso seguridad"><strong>Alcance del modelo educativo.</strong> La comparación con la capacidad configurada es un criterio de la simulación. Por sí sola, carece de valor como certificación de seguridad. La web calcula la tensión en el gancho. El peso propio del cable, la potencia eléctrica y el factor de seguridad se desarrollan en el informe.</aside>
 </main>
 <footer class="contenedor pie">Proyecto académico · UTP · Sección 20905</footer>
 </body></html>
