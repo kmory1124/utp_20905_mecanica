@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulador de izaje · Grupo pendiente · Sección 20905 · UTP</title>
+<title>Simulador de izaje · Grupo 2 · Sección 20905 · UTP</title>
 <link rel="stylesheet" href="css/estilos.css">
 <script defer src="js/navegacion.js"></script>
 <script defer src="js/formulas.js"></script>
@@ -11,22 +11,32 @@
 </head>
 <body>
 <header class="barra"><div class="contenedor cabecera">
-  <div class="marca"><span class="logo" data-imagen="img/logo-utp.png" data-alt="Logo UTP">UTP</span><div><strong>Mecánica Clásica</strong><small>Sección 20905 · Grupo pendiente</small></div></div>
+  <div class="marca"><span class="logo" data-imagen="img/logo-utp.png" data-alt="Logo UTP">UTP</span><div><strong>Mecánica Clásica</strong><small>Sección 20905 · Grupo 2</small></div></div>
   <nav aria-label="Menú principal"><a href="index.html">Presentación</a><a href="simulador.html" aria-current="page">Simulador</a></nav>
 </div></header>
 <main class="contenedor">
-  <div class="encabezado"><p class="etiqueta">Polipasto eléctrico · Un cable</p><h1>Simulador de izaje</h1><p class="introduccion">Modifica los parámetros y observa el recorrido hasta el piso 15.</p></div>
+  <div class="encabezado"><p class="etiqueta">Polipasto eléctrico · Un cable</p><h1>Simulador de izaje</h1><p class="introduccion">Modifica los parámetros y observa el recorrido hasta la altura indicada.</p></div>
   <noscript><p class="aviso peligro">Activa JavaScript para usar la simulación y ver los cálculos.</p></noscript>
   <section class="laboratorio" aria-label="Área de simulación">
     <div class="panel configuracion">
-      <h2>Parámetros</h2>
+      <h2>Datos del izaje</h2>
       <label for="masa">Masa de la carga</label><div class="campo"><input id="masa" type="number" value="200" min="0.01" max="1000000" step="any" required><span>kg</span></div>
-      <label for="capacidad">Capacidad nominal hipotética</label><div class="campo"><input id="capacidad" type="number" value="200" min="0.01" max="1000000" step="any" required><span>kg</span></div>
-      <label for="tiempo">Duración del ascenso</label><div class="campo"><input id="tiempo" type="number" value="301" min="6" max="3600" step="any" required><span>s</span></div>
-      <label for="ritmo">Velocidad de reproducción</label>
-      <div class="campo"><select id="ritmo"><option value="1">Tiempo real (1×)</option><option value="10" selected>Demostración (10×)</option></select></div>
-      <div class="constantes"><span>Altura <strong>45 m</strong></span><span>Gravedad <strong>9,81 m/s²</strong></span></div>
+      <label for="altura">Altura de subida</label><div class="campo"><input id="altura" type="number" value="45" min="0.01" step="any" required><span>m</span></div>
+      <label for="velocidad">Velocidad de subida</label><div class="campo"><input id="velocidad" aria-describedby="ayuda-velocidad" type="number" value="0.15" min="0.001" step="any" required><span>m/s</span></div>
+      <p class="ayuda-campo" id="ayuda-velocidad">Es la velocidad que mantiene la carga después de arrancar.</p>
+      <label for="aceleracion">Aceleración al arrancar y frenar</label><div class="campo"><input id="aceleracion" aria-describedby="ayuda-aceleracion" type="number" value="0.15" min="0.001" max="9.809" step="any" required><span>m/s²</span></div>
+      <p class="ayuda-campo" id="ayuda-aceleracion">Indica qué tan rápido la carga gana velocidad al arrancar y la pierde al frenar.</p>
+      <div class="constantes"><span>Gravedad <strong>9,81 m/s²</strong></span></div>
       <p class="aviso" id="validacion" role="status"></p>
+      <label for="ritmo">Velocidad de la animación</label>
+      <div class="campo">
+        <select id="ritmo" aria-describedby="ayuda-ritmo">
+          <option value="1" selected>1× · Tiempo real</option>
+          <option value="10">10× · Demostración rápida</option>
+          <option value="20">20× · Demostración más rápida</option>
+        </select>
+      </div>
+      <p class="ayuda-campo" id="ayuda-ritmo">El reloj del visor muestra el tiempo del modelo en los tres modos.</p>
       <div class="botones"><button id="subir" type="button" disabled>Iniciar izaje</button><button id="pausar" type="button" disabled>Pausar</button><button id="reiniciar" type="button">Reiniciar</button></div>
       <!-- Caída libre desactivada; conservar por si se necesita reactivar.
       <div class="falla"><h3>Caída libre hipotética</h3><p>Demostración independiente desde 45 m, partiendo del reposo y sin resistencia del aire. Se activa por separado con cualquier carga válida.</p><button id="caer" type="button" disabled>Simular caída</button></div>
@@ -37,13 +47,13 @@
       <div class="escena" aria-hidden="true">
         <div class="edificio"></div>
         <div class="trayecto"><div class="viga"></div><div id="cable" class="cable"></div><div id="carga" class="carga">200 kg</div></div>
-        <span class="marca-piso superior">PISO 15 <b>45 m</b></span><span class="marca-piso inferior">SUELO <b>0 m</b></span>
+        <span class="marca-piso superior"><span id="nivel-destino">PISO 15</span> <b id="altura-destino">45 m</b></span><span class="marca-piso inferior">SUELO <b>0 m</b></span>
       </div>
       <div class="lecturas"><div><span>Altura actual</span><strong id="altura-actual">0 m</strong></div><div><span>Tiempo del modelo</span><strong id="tiempo-actual">0 s</strong></div><div><span>Fase actual</span><strong id="fase-actual">—</strong></div></div>
     </div>
   </section>
   <section class="calculos" aria-labelledby="titulo-calculos"><h2 id="titulo-calculos">Fórmulas y resultados</h2>
-    <p>Caso de referencia del informe del Grupo 2. Con 200 kg y 301 s se reproducen los resultados sobre la carga. Si cambias la duración, se mantienen rampas de 1 s y se recalcula la velocidad del tramo central.</p>
+    <p>Caso de referencia del informe del Grupo 2. El tiempo total se calcula a partir de la altura, la velocidad y la aceleración. Con los datos iniciales resulta 301 s.</p>
     <div id="formulas" class="rejilla-formulas"></div>
     <div id="resultado-fases" class="panel tabla-fases" hidden>
       <h3>Cinemática y tensión en el gancho por fase</h3>
@@ -52,11 +62,23 @@
         <table><thead><tr><th scope="col">Fase</th><th scope="col">Duración</th><th scope="col">Distancia</th><th scope="col">Tensión</th></tr></thead><tbody id="filas-fases"></tbody></table>
       </div>
     </div>
+    <div id="memoria" class="memoria" hidden>
+      <details><summary>Cinemática del izaje</summary><div id="memoria-cinematica" class="rejilla-formulas"></div></details>
+      <details><summary>Peso y tensiones</summary><div id="memoria-tensiones" class="rejilla-formulas"></div></details>
+      <details><summary>Trabajo y energía mecánica</summary><div id="memoria-energia" class="rejilla-formulas"></div></details>
+      <details><summary>Potencia y consumo eléctrico</summary><div id="memoria-potencia" class="rejilla-formulas"></div></details>
+      <details><summary>Resistencia y deformación del cable</summary><div id="memoria-resistencia" class="rejilla-formulas"></div></details>
+      <details><summary>Eslinga, winche y anclaje</summary><div id="memoria-equipo" class="rejilla-formulas"></div></details>
+      <details><summary>Incertidumbre y sensibilidad</summary><div id="memoria-incertidumbre" class="rejilla-formulas"></div></details>
+      <details><summary>Análisis de mediciones</summary>
+        <p>El informe no registra ensayos de campo. La sección 6.5 prevé media, desviación estándar, incertidumbre tipo A y B, intervalo con t de Student y comparación con el modelo.</p>
+      </details>
+    </div>
     <!-- Cálculos de caída libre desactivados; conservar por si se necesita reactivar.
     <div id="formulas-caida" class="rejilla-formulas" hidden></div>
     -->
   </section>
-  <aside class="aviso seguridad"><strong>Alcance del modelo educativo.</strong> La comparación con la capacidad configurada es un criterio de la simulación. Por sí sola, carece de valor como certificación de seguridad. La web calcula la tensión en el gancho. El peso propio del cable, la potencia eléctrica y el factor de seguridad se desarrollan en el informe.</aside>
+  <aside class="aviso seguridad"><strong>Alcance del modelo educativo.</strong> Las verificaciones del equipo son teóricas y usan los parámetros de referencia del informe.</aside>
 </main>
 <footer class="contenedor pie">Proyecto académico · UTP · Sección 20905</footer>
 </body></html>
