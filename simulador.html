@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/estilos.css">
 <script defer src="js/navegacion.js"></script>
 <script defer src="js/formulas.js"></script>
+<script defer src="js/exportacion.js"></script>
 <script defer src="js/simulador.js"></script>
 </head>
 <body>
@@ -52,7 +53,12 @@
       <div class="lecturas"><div><span>Altura actual</span><strong id="altura-actual">0 m</strong></div><div><span>Tiempo del modelo</span><strong id="tiempo-actual">0 s</strong></div><div><span>Fase actual</span><strong id="fase-actual">—</strong></div></div>
     </div>
   </section>
-  <section class="calculos" aria-labelledby="titulo-calculos"><h2 id="titulo-calculos">Fórmulas y resultados</h2>
+  <section class="calculos" aria-labelledby="titulo-calculos">
+    <div class="calculos-cabecera">
+      <h2 id="titulo-calculos">Fórmulas y resultados</h2>
+      <button id="exportar-excel" class="boton-exportar" type="button" disabled>Exportar Excel</button>
+    </div>
+    <p id="estado-exportacion" class="estado-exportacion" role="status" aria-live="polite" hidden></p>
     <p>Caso de referencia del informe del Grupo 2. El tiempo total se calcula a partir de la altura, la velocidad y la aceleración. Con los datos iniciales resulta 301 s.</p>
     <div id="formulas" class="rejilla-formulas"></div>
     <div id="resultado-fases" class="panel tabla-fases" hidden>

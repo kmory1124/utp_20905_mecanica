@@ -107,6 +107,9 @@ button:disabled { opacity: .55; cursor: default; }
 .lecturas span { display: block; color: #e0d2f3; font-size: .76rem; }
 .lecturas strong { font-variant-numeric: tabular-nums; font-size: 1.25rem; }
 .calculos { margin-top: 26px; }
+.calculos-cabecera { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.boton-exportar { background: var(--acento); color: white; border-color: transparent; }
+.estado-exportacion { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
 .calculos > p { color: var(--muted); margin: 6px 0 14px; }
 .rejilla-formulas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 10px; }
 /* #formulas-caida { margin-top: 10px; }

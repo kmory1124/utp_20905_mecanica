@@ -28,6 +28,12 @@ Descomprime el ZIP y abre `index.html` en el navegador. Selecciona **Simulador**
 -->
 - El tiempo inicial de 15 s es un valor de demostración editable. La capacidad configurada es hipotética y el resultado carece de valor como certificación de seguridad.
 
+## Exportar resultados
+
+En la pestaña **Simulador**, usa **Exportar Excel** para descargar `reporte-izaje-grupo-2.xlsx` con las hojas Resumen, Fases y Memoria de cálculo. El libro incluye el logo local de UTP y los datos del Grupo 2 y la Sección 20905.
+
+La exportación se genera completamente en el navegador; no usa Azure Functions, almacenamiento ni APIs. ExcelJS se incluye localmente en `vendor/` y solo se carga al pulsar el botón, nunca desde una CDN. La biblioteca conserva su licencia MIT en `vendor/EXCELJS-LICENSE.txt`.
+
 ## Publicar en Azure Static Web Apps
 
 1. Sube estos archivos a la raíz de un repositorio de GitHub. Crea un recurso **Static Web Apps** en Azure y conecta el repositorio y la rama.

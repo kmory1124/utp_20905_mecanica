@@ -5,6 +5,8 @@ const campos = ["masa", "altura", "velocidad", "aceleracion"].map(porId);
 const subir = porId("subir");
 const pausar = porId("pausar");
 const selectorRitmo = porId("ritmo");
+const botonExportar = porId("exportar-excel");
+const estadoExportacion = porId("estado-exportacion");
 const estado = porId("estado");
 const aviso = porId("validacion");
 const visor = document.querySelector(".visor");
@@ -26,6 +28,7 @@ let transcurrido = 0;
 let origen = 0;
 let cuadro = 0;
 let ritmo = 1;
+let exportando = false;
 
 function ponerTarjetas(panel, filas) {
   panel.replaceChildren(...filas.map(([nombre, formula, sustitucion, resultado, explicacion]) => {
@@ -200,6 +203,7 @@ function actualizarControles() {
   // Caída libre desactivada; conservar para reactivar: caer.disabled = !datos || ocupado;
   pausar.disabled = !ocupado;
   selectorRitmo.disabled = fase === "movimiento";
+  botonExportar.disabled = !datos || exportando;
   pausar.textContent = fase === "pausa" ? "Reanudar" : "Pausar";
 }
 
@@ -321,8 +325,30 @@ function iniciar() {
   continuar();
 }
 
+async function exportarResultados() {
+  if (!datos || exportando) return;
+  exportando = true;
+  estadoExportacion.hidden = false;
+  estadoExportacion.classList.remove("peligro");
+  estadoExportacion.textContent = "Preparando el archivo Excel…";
+  actualizarControles();
+  try {
+    await ExportadorExcel.descargar(datos);
+    estadoExportacion.textContent = "Reporte descargado: reporte-izaje-grupo-2.xlsx";
+  } catch (error) {
+    console.error("No se pudo exportar el reporte de izaje.", error);
+    estadoExportacion.classList.add("peligro");
+    const detalle = error instanceof Error ? error.message : String(error);
+    estadoExportacion.textContent = `No se pudo crear el Excel. ${detalle}`;
+  } finally {
+    exportando = false;
+    actualizarControles();
+  }
+}
+
 campos.forEach((campo) => campo.addEventListener("input", leerParametros));
 subir.addEventListener("click", iniciar);
+botonExportar.addEventListener("click", exportarResultados);
 // Caída libre desactivada; conservar para reactivar: caer.addEventListener("click", () => iniciar("caida"));
 porId("reiniciar").addEventListener("click", reiniciar);
 pausar.addEventListener("click", () => {
